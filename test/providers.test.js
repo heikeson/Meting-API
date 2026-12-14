@@ -3,8 +3,6 @@ import examples from "../src/example.js"
 import api from '../src/service/api.js'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { test, expect } from 'vitest'
-
 const app = new Hono()
 app.use('*', cors())
 app.get('/api', api)

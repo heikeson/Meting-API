@@ -1,19 +1,19 @@
 {
   "name": "meting-backend-js",
-  "version": "1.1.2",
+  "version": "2.0.0",
   "description": "",
   "main": "node.js",
   "scripts": {
     "build:all": "node esbuild.config.js",
     "start:node": "node node.js",
     "start:deno": "deno run --allow-net --allow-env dist/deno.js",
-    "test": "vitest run",
+    "test": "node.exe ./node_modules/vitest/vitest.mjs run",
     "patch": "npm version patch && git push origin main && git push origin --tags",
     "minor": "npm version minor && git push origin main && git push origin --tags",
     "major": "npm version major && git push origin main && git push origin --tags"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.12.0"
   },
   "type": "module",
   "author": "xizeyoupan",
@@ -21,17 +21,17 @@
   "devDependencies": {
     "esbuild-plugin-resolve": "^1.0.3",
     "esbuild-plugin-text-replace": "^1.2.0",
-    "vitest": "^0.29.2"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@esbuild-plugins/node-globals-polyfill": "^0.2.3",
     "@esbuild-plugins/node-modules-polyfill": "^0.2.2",
-    "@hono/node-server": "^1.8.2",
+    "@hono/node-server": "^2.1.11",
     "buffer": "^6.0.3",
     "crypto-browserify": "^3.12.0",
-    "esbuild": "0.17.5",
+    "esbuild": "0.28.2",
     "hono": "^4.1.0",
-    "nanoid": "^4.0.0",
+    "nanoid": "^6.0.2",
     "qrcode": "^1.5.4"
   }
 }

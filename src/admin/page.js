@@ -1535,7 +1535,7 @@ const getAdminHtml = (basePath = '', adminPath = 'admin') => `<!DOCTYPE html>
             const path = window.location.pathname;
             const marker = '/' + ADMIN_PATH;
             const index = path.lastIndexOf(marker);
-            return index > 0 ? path.slice(0, index).replace(/\/$/, '') : '';
+            return index > 0 ? path.slice(0, index).replace(/\\/$/, '') : '';
         };
         const resolveUrl = (url) => getBasePath() + url;
 
