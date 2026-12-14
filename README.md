@@ -69,8 +69,8 @@ node node.js
 ### Docker 部署
 
 ```bash
-docker pull ghcr.io/heikeson/meting-api:v2.0.0
-docker run -d --name meting -p 3000:3000 ghcr.io/heikeson/meting-api:v2.0.0
+docker pull ghcr.io/heikeson/meting-api:v2.0.1
+docker run -d --name meting -p 3000:3000 ghcr.io/heikeson/meting-api:v2.0.1
 ```
 
 持久化数据：
@@ -79,7 +79,7 @@ docker run -d --name meting -p 3000:3000 ghcr.io/heikeson/meting-api:v2.0.0
 docker run -d --name meting \
   -p 3000:3000 \
   -v ./data:/app/data \
-  ghcr.io/heikeson/meting-api:v2.0.0
+  ghcr.io/heikeson/meting-api:v2.0.1
 ```
 
 自定义端口和用户：
@@ -91,7 +91,7 @@ docker run -d --name meting \
   -e UID=1000 \
   -e GID=1000 \
   -v ./data:/app/data \
-  ghcr.io/heikeson/meting-api:v2.0.0
+  ghcr.io/heikeson/meting-api:v2.0.1
 ```
 
 ### Vercel 部署
@@ -425,7 +425,7 @@ https://localhost:8099 {
 使用 `-v` 挂载数据目录：
 
 ```bash
-docker run -d -p 3000:3000 -v ./data:/app/data ghcr.io/heikeson/meting-api:v2.0.0
+docker run -d -p 3000:3000 -v ./data:/app/data ghcr.io/heikeson/meting-api:v2.0.1
 ```
 
 ### 忘记管理后台路径？
