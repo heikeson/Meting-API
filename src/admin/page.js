@@ -1,4 +1,30 @@
-const getAdminHtml = () => `<!DOCTYPE html>
+/**
+ * 解析反向代理子路径前缀。
+ * 优先读取 X-Forwarded-Prefix，其次从 X-Forwarded-Host / X-Forwarded-Url 的 pathname 提取；
+ * 都没有时返回空字符串，由前端按当前地址推断。
+ * @param {object} c Hono 上下文
+ * @returns {string} 归一化后的前缀（以 / 开头、无尾部 /），无反代时为 ''
+ */
+const resolveBasePath = (c) => {
+    const prefix = c.req.header('X-Forwarded-Prefix')
+    if (prefix) {
+        const path = String(prefix).trim().replace(/\/+$/, '')
+        if (path) return path.startsWith('/') ? path : '/' + path
+    }
+    const forwarded = c.req.header('X-Forwarded-Host') || c.req.header('X-Forwarded-Url')
+    if (forwarded) {
+        try {
+            const raw = String(forwarded).trim()
+            const url = new URL(/^https?:\/\//i.test(raw) ? raw : 'http://' + raw)
+            return url.pathname.replace(/\/+$/, '')
+        } catch {
+            return ''
+        }
+    }
+    return ''
+}
+
+const getAdminHtml = (basePath = '', adminPath = 'admin') => `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -1499,6 +1525,20 @@ const getAdminHtml = () => `<!DOCTYPE html>
     </div>
 
     <script>
+        // 由服务端注入的反代子路径前缀（直连时为空字符串）
+        const BASE_PATH = ${JSON.stringify(basePath)};
+        // 后台路径，供前端推断前缀时剔除
+        const ADMIN_PATH = ${JSON.stringify(adminPath)};
+        // 推断实际使用的前缀：服务端已注入则直接用，否则从当前地址中剔除后台路径段
+        const getBasePath = () => {
+            if (BASE_PATH) return BASE_PATH;
+            const path = window.location.pathname;
+            const marker = '/' + ADMIN_PATH;
+            const index = path.lastIndexOf(marker);
+            return index > 0 ? path.slice(0, index).replace(/\/$/, '') : '';
+        };
+        const resolveUrl = (url) => getBasePath() + url;
+
         let authToken = localStorage.getItem('authToken');
         let authUsername = localStorage.getItem('authUsername');
 
@@ -1511,7 +1551,7 @@ const getAdminHtml = () => `<!DOCTYPE html>
                 headers['X-Auth-Username'] = authUsername;
                 headers['X-Auth-Token'] = authToken;
             }
-            const res = await fetch(url, { ...options, headers });
+            const res = await fetch(resolveUrl(url), { ...options, headers });
             const data = await res.json();
             if (res.status === 401 && !url.includes('/admin/login')) {
                 localStorage.removeItem('authToken');
@@ -1942,7 +1982,7 @@ const getAdminHtml = () => `<!DOCTYPE html>
             if (filters.type) params.set('type', filters.type);
             if (filters.status) params.set('status', filters.status);
             if (filters.keyword) params.set('keyword', filters.keyword);
-            window.open('/admin/api-logs/export?' + params.toString(), '_blank');
+            window.open(resolveUrl('/admin/api-logs/export') + '?' + params.toString(), '_blank');
         };
 
         const clearApiLogs = async () => {
@@ -2426,6 +2466,6 @@ const getAdminHtml = () => `<!DOCTYPE html>
 </body>
 </html>`
 
-export const adminPageHandler = (c) => {
-    return c.html(getAdminHtml())
+export const adminPageHandler = (c, adminPath = 'admin') => {
+    return c.html(getAdminHtml(resolveBasePath(c), adminPath))
 }

@@ -37,7 +37,7 @@ app.use('*', async (c, next) => {
     const path = c.req.path
     
     if (path === '/' + adminPath || path.startsWith('/' + adminPath + '/')) {
-        return adminPageHandler(c)
+        return adminPageHandler(c, adminPath)
     }
     
     await next()

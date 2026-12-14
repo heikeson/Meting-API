@@ -1,0 +1,16 @@
+services:
+  meting-api:
+    image: ghcr.io/mikus-loli/meting-api:latest
+    container_name: meting-api
+    restart: unless-stopped
+    ports:
+      - "3600:3000" # 宿主机端口:容器端口，可按需修改宿主机端口
+    volumes:
+      - ./data:/app/data # 持久化数据目录，确保 Cookie 等数据不丢失[reference:0]
+    environment:
+      - TZ=Asia/Shanghai # 设置时区，方便日志查看和定时任务
+      # - PORT=3000 # 容器内监听端口，一般无需修改，与 ports 映射对应即可
+      # - OVERSEAS=false # 海外模式，根据部署位置设置[reference:1]
+      # - ADMIN_PATH=admin # 管理后台路径，建议改为复杂路径以提升安全性[reference:2]
+      - UID=1010 # 容器运行用户的 UID，按需调整[reference:3]
+      - GID=1010 # 容器运行用户的 GID，按需调整[reference:4]
