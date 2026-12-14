@@ -1,0 +1,82 @@
+# 简介：推送 v* tag 时，按 CHANGELOG.md 中同版本段落创建或更新 GitHub Release。
+# 创建时间：2026-12-14 15:05
+# 更新时间：2026-12-14 15:05
+
+name: Create Release
+
+on:
+  push:
+    tags:
+      - v*
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract release notes
+        id: notes
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+
+          awk -v version="$VERSION" '
+            function trim() {
+              while (n > 0 && buf[n] ~ /^[[:space:]]*$/) n--
+              if (n > 0 && buf[n] ~ /^---[[:space:]]*$/) {
+                n--
+                while (n > 0 && buf[n] ~ /^[[:space:]]*$/) n--
+              }
+            }
+            /^## / {
+              if (n > 0) { trim(); exit }
+              title = $0
+              sub(/^## \[v?/, "", title)
+              sub(/\].*$/, "", title)
+              if (title == version) collecting = 1
+              next
+            }
+            collecting { buf[++n] = $0 }
+            END {
+              trim()
+              first = 1
+              while (first <= n && buf[first] ~ /^[[:space:]]*$/) first++
+              for (i = first; i <= n; i++) print buf[i]
+            }
+          ' CHANGELOG.md > release-body.md
+
+          if [ -s release-body.md ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::CHANGELOG.md 中未找到版本 ${VERSION} 的段落，将回退到自动生成说明"
+          fi
+
+      - name: Create or update release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FOUND: ${{ steps.notes.outputs.found }}
+        run: |
+          TAG="$GITHUB_REF_NAME"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$FOUND" = "true" ]; then
+              gh release edit "$TAG" --title "$TAG" --notes-file release-body.md
+            else
+              echo "::warning::Release $TAG 已存在，保留原有正文不动"
+            fi
+          else
+            if [ "$FOUND" = "true" ]; then
+              gh release create "$TAG" --title "$TAG" --notes-file release-body.md
+            else
+              gh release create "$TAG" --title "$TAG" --generate-notes
+            fi
+          fi
